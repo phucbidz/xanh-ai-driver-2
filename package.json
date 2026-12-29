@@ -1,0 +1,9 @@
+{
+  "name": "xanh-ai-driver-2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "XANH AI DRIVER 2.0 PWA",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eaf5ff">
+  <meta name="description" content="XANH AI DRIVER – trợ lý vận hành dành cho tài xế xe máy điện.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <title>XANH AI DRIVER 2.0</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="XANH AI DRIVER trang chủ">
+        <span class="brand-mark">X</span>
+        <span><b>XANH AI</b><small>DRIVER 2.0</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-dot">ĐANG SẴN SÀNG</span>
+        <button class="icon-btn" id="installBtn" title="Cài ứng dụng" hidden>＋</button>
+        <button class="avatar" id="settingsShortcut" aria-label="Cài đặt">✦</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">TRỢ LÝ ĐỒNG HÀNH CỦA BẠN</p>
+            <h1>Lái thông minh.<br><span>Tối ưu từng cuốc.</span></h1>
+            <p class="subtle">Theo dõi hành trình, chi phí và hiệu quả vận hành trong một nơi.</p>
+          </div>
+          <div class="hero-orb"><span>✦</span></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span>Doanh thu hôm nay</span><strong id="todayRevenue">0đ</strong><small id="todayRideCount">0 cuốc đã ghi</small></article>
+          <article class="stat-card"><span>Lợi nhuận ước tính</span><strong id="todayProfit">0đ</strong><small>Đã trừ chi phí khai báo</small></article>
+          <article class="stat-card"><span>Quãng đường</span><strong id="todayKm">0 km</strong><small>Km đã ghi nhận</small></article>
+          <article class="stat-card"><span>Hiệu quả / km</span><strong id="perKm">0đ</strong><small>Doanh thu trên mỗi km</small></article>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">BẢN ĐỒ THÔNG MINH</p><h2>Khu vực hoạt động</h2></div><button class="text-btn" data-go="map">Mở bản đồ ↗</button></div>
+        <div class="map-preview-wrap">
+          <div id="homeMap" class="map home-map"></div>
+          <div class="map-overlay"><span class="map-status"><i></i> Bản đồ trực tuyến</span><button class="small-primary" id="homeLocate">Định vị tôi</button></div>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">GỢI Ý THAM KHẢO</p><h2>Điểm đáng theo dõi</h2></div><span class="muted tiny">Ước tính, không phải cuốc thật</span></div>
+        <div id="homeRecommendations" class="recommendation-list"></div>
+
+        <div class="section-heading"><div><p class="eyebrow">GHI NHẬN NHANH</p><h2>Thêm cuốc xe</h2></div></div>
+        <form id="rideForm" class="panel form-grid">
+          <label>Khu vực / điểm đến<input id="rideArea" required placeholder="Ví dụ: Gò Vấp → Quận 1"></label>
+          <div class="two-col">
+            <label>Doanh thu (đ)<input id="rideRevenue" type="number" min="0" step="1000" required placeholder="45000"></label>
+            <label>Tổng km<input id="rideKm" type="number" min="0" step="0.1" required placeholder="8.5"></label>
+          </div>
+          <div class="two-col">
+            <label>Thời gian chờ (phút)<input id="rideWait" type="number" min="0" placeholder="10"></label>
+            <label>Ghi chú<input id="rideNote" placeholder="Tùy chọn"></label>
+          </div>
+          <button class="primary-btn" type="submit">＋ Lưu cuốc xe</button>
+        </form>
+      </section>
+
+      <section class="page" id="page-map">
+        <div class="page-title"><p class="eyebrow">SMART MAP</p><h1>Bản đồ hoạt động</h1><p class="subtle">Định vị và tham khảo các cụm nhu cầu trong thành phố.</p></div>
+        <div class="map-toolbar">
+          <button class="small-primary" id="locateBtn">◎ Vị trí của tôi</button>
+          <button class="small-btn" id="mapRefresh">Làm mới</button>
+          <select id="placeFilter" aria-label="Lọc địa điểm"><option value="all">Tất cả điểm</option><option value="transport">Giao thông</option><option value="commercial">Thương mại</option><option value="residential">Dân cư</option><option value="education">Trường học</option><option value="medical">Y tế</option><option value="nightlife">Ăn uống / đêm</option></select>
+        </div>
+        <div id="mainMap" class="map main-map"></div>
+        <p id="locationStatus" class="status-line">Chưa lấy vị trí GPS. Hãy cấp quyền định vị để sử dụng dẫn đường từ vị trí hiện tại.</p>
+        <div class="panel selected-place" id="selectedPlace"><b>Chọn một điểm trên bản đồ</b><p class="muted">Nhấn vào ghim để xem thông tin và mở Google Maps.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">DANH SÁCH KHU VỰC</p><h2>Điểm tham khảo</h2></div><span class="muted tiny" id="placeCount"></span></div>
+        <div id="placeList" class="place-list"></div>
+      </section>
+
+      <section class="page" id="page-ai">
+        <div class="page-title"><p class="eyebrow">AI COMPANION</p><h1>Người bạn đồng hành</h1><p class="subtle">Trao đổi bằng giọng nói hoặc văn bản khi xe đã dừng ở nơi an toàn.</p></div>
+        <div class="ai-notice">⚠️ Hãy dừng xe ở nơi an toàn trước khi đọc, nhắn tin hoặc thao tác với trợ lý. Không tương tác với màn hình khi đang lái.</div>
+        <div class="ai-card">
+          <div class="ai-head"><div class="ai-avatar">✦</div><div><b>Xanh AI</b><small id="aiStatus">Trợ lý sẵn sàng · cần cấu hình máy chủ để trò chuyện AI</small></div><span class="online-pill">COPILOT</span></div>
+          <div id="chatMessages" class="chat-messages"><div class="bubble ai-bubble">Chào bạn! Mình có thể giúp bạn xem lại doanh thu, tính chi phí, phân tích lịch sử cuốc và lên kế hoạch vận hành. Bạn muốn bắt đầu từ đâu?</div></div>
+          <div class="chat-tools"><button class="small-btn" id="voiceInputBtn">🎙 Nói</button><button class="small-btn" id="speakToggle">🔊 Đọc câu trả lời: bật</button><button class="small-btn" id="clearChat">Xóa đoạn chat</button></div>
+          <form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Nhập câu hỏi cho Xanh AI…" aria-label="Tin nhắn"><button class="send-btn" aria-label="Gửi">➤</button></form>
+          <p id="voiceStatus" class="muted tiny">Giọng nói phụ thuộc khả năng hỗ trợ của trình duyệt và quyền micro.</p>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">GỢI Ý CÂU HỎI</p><h2>Bắt đầu nhanh</h2></div></div>
+        <div class="prompt-grid"><button data-prompt="Hãy phân tích doanh thu và lợi nhuận hôm nay của tôi.">📊 Phân tích hôm nay</button><button data-prompt="Tôi nên theo dõi những khu vực nào và vì sao?">📍 Gợi ý khu vực</button><button data-prompt="Giúp tôi đặt mục tiêu doanh thu và chi phí cho ca tiếp theo.">🎯 Lập mục tiêu ca</button><button data-prompt="Dựa trên lịch sử, tôi có thể cải thiện hiệu quả mỗi km thế nào?">⚡ Tối ưu mỗi km</button></div>
+      </section>
+
+      <section class="page" id="page-finance">
+        <div class="page-title"><p class="eyebrow">PROFIT INTELLIGENCE</p><h1>Sức khỏe tài chính</h1><p class="subtle">Theo dõi tiền thực nhận sau khi trừ các chi phí bạn khai báo.</p></div>
+        <div class="stats-grid finance-stats">
+          <article class="stat-card"><span>Doanh thu</span><strong id="finRevenue">0đ</strong><small>Toàn bộ dữ liệu</small></article>
+          <article class="stat-card"><span>Lợi nhuận ước tính</span><strong id="finProfit">0đ</strong><small>Sau chi phí</small></article>
+        </div>
+        <div class="panel">
+          <div class="section-heading inside"><div><p class="eyebrow">CẤU HÌNH CHI PHÍ</p><h2>Chi phí vận hành</h2></div></div>
+          <p class="muted small">Nhập chi phí trung bình. Ứng dụng dùng số km đã ghi để ước tính chi phí biến đổi.</p>
+          <form id="costForm" class="form-grid">
+            <label>Điện / sạc (đ mỗi km)<input id="costEnergy" type="number" min="0" step="10"></label>
+            <label>Khấu hao xe (đ mỗi km)<input id="costDep" type="number" min="0" step="10"></label>
+            <label>Bảo dưỡng / lốp (đ mỗi km)<input id="costMaint" type="number" min="0" step="10"></label>
+            <label>Chi phí cố định mỗi ngày (đ)<input id="costDaily" type="number" min="0" step="1000"></label>
+            <button class="primary-btn" type="submit">Lưu cấu hình chi phí</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-heading inside"><div><p class="eyebrow">PHÂN TÍCH</p><h2>Chi tiết ước tính</h2></div></div>
+          <div id="financeBreakdown" class="breakdown"></div>
+          <p class="tiny muted">Đây là công cụ ghi chép và ước tính, không phải dữ liệu kế toán hoặc số liệu tự động từ Xanh SM.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-title"><p class="eyebrow">TRIP INTELLIGENCE</p><h1>Lịch sử vận hành</h1><p class="subtle">Dữ liệu được lưu trên trình duyệt của thiết bị này.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">NHẬT KÝ CUỐC XE</p><h2>Các cuốc đã ghi</h2></div><button class="text-btn" id="exportBtn">Xuất dữ liệu ↓</button></div>
+        <div id="rideHistory" class="history-list"></div>
+        <div class="section-heading"><div><p class="eyebrow">QUAN SÁT THỰC TẾ</p><h2>Ghi chú khu vực</h2></div></div>
+        <form id="observationForm" class="panel form-grid">
+          <label>Khu vực<input id="obsArea" required placeholder="Ví dụ: Gò Vấp"></label>
+          <label>Ghi nhận<textarea id="obsNote" rows="3" required placeholder="Ví dụ: chờ 15 phút, có nhiều khách…"></textarea></label>
+          <button class="primary-btn" type="submit">Lưu quan sát</button>
+        </form>
+        <div id="observationList" class="history-list"></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-title"><p class="eyebrow">PERSONAL WORKSPACE</p><h1>Cài đặt & dữ liệu</h1><p class="subtle">Thiết lập ứng dụng theo cách vận hành của bạn.</p></div>
+        <div class="panel form-grid">
+          <label>Tên hiển thị<input id="driverName" placeholder="Tài xế"></label>
+          <label>Khu vực thường hoạt động<input id="homeArea" placeholder="Gò Vấp, Quận 12…"></label>
+          <button class="primary-btn" id="saveProfile">Lưu thông tin</button>
+        </div>
+        <div class="panel form-grid">
+          <h2>Kết nối AI</h2>
+          <p class="muted small">Đặt OPENAI_API_KEY trong Environment Variables của Vercel. Không nhập API key vào ứng dụng hoặc gửi key qua chat.</p>
+          <div class="connection-row"><span>Máy chủ AI</span><span id="serverStatus" class="status-badge">Chưa kiểm tra</span></div>
+          <button class="small-btn" id="testAi">Kiểm tra kết nối AI</button>
+        </div>
+        <div class="panel form-grid">
+          <h2>Sao lưu dữ liệu</h2>
+          <p class="muted small">Xuất file JSON để lưu lại dữ liệu cuốc xe, chi phí và ghi chú. Không xóa dữ liệu khi cập nhật ứng dụng.</p>
+          <button class="small-btn" id="backupBtn">Tải bản sao lưu</button>
+          <label class="file-label">Khôi phục từ file JSON<input id="restoreInput" type="file" accept="application/json"></label>
+          <button class="danger-btn" id="clearData">Xóa toàn bộ dữ liệu trên thiết bị</button>
+        </div>
+        <p class="tiny muted">XANH AI DRIVER là công cụ độc lập do người dùng tự ghi dữ liệu, không phải ứng dụng chính thức của Xanh SM và không truy cập hệ thống điều phối/cuốc xe của hãng.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button class="nav-item active" data-page="home"><span>⌂</span><small>Tổng quan</small></button>
+      <button class="nav-item" data-page="map"><span>⌖</span><small>Bản đồ</small></button>
+      <button class="nav-item ai-nav" data-page="ai"><span>✦</span><small>Trợ lý AI</small></button>
+      <button class="nav-item" data-page="finance"><span>◫</span><small>Tài chính</small></button>
+      <button class="nav-item" data-page="history"><span>◷</span><small>Lịch sử</small></button>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

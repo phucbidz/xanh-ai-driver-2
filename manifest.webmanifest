@@ -1,0 +1,19 @@
+{
+  "name": "XANH AI DRIVER 2.0",
+  "short_name": "XANH AI",
+  "description": "Trợ lý vận hành dành cho tài xế xe máy điện",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f8fe",
+  "theme_color": "#eaf5ff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "vi"
+}
